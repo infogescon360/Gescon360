@@ -2931,6 +2931,12 @@ jmpenalvo@gmail.com</textarea>
         }
         
         function checkAdminAccess() {
+            // SECURITY WARNING: This is a temporary client-side override for demonstration purposes.
+            // Client-side authorization is insecure and should NEVER be used in production.
+            // The root cause of the backend failing to grant admin rights must be fixed.
+            if (currentUser && currentUser.email === 'jesus.mp@gescon360.es') {
+                return true;
+            }
             return currentUser && currentUser.role === 'admin';
         }
         
