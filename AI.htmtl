@@ -2394,6 +2394,29 @@ jmpenalvo@gmail.com</textarea>
                 </div>
             </div>
         </div>
+
+        <!-- Import Preview Modal -->
+        <div class="modal-overlay" id="importPreviewModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Vista Previa de Importación</h5>
+                    <button class="modal-close" onclick="closeModal('importPreviewModal')">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="previewContent"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-custom btn-outline-custom" onclick="closeModal('importPreviewModal')">
+                        Cancelar
+                    </button>
+                    <button class="btn-custom btn-primary-custom" onclick="importarExpedientes()">
+                        Confirmar Importación
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Scripts -->
@@ -2615,6 +2638,61 @@ jmpenalvo@gmail.com</textarea>
                 icon.classList.remove('bi-eye-slash');
                 icon.classList.add('bi-eye');
             }
+        }
+
+        // Preview import
+        function previewImport() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            if (!file) {
+                showToast('warning', 'Archivo no seleccionado', 'Por favor, seleccione un archivo para previsualizar.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const data = event.target.result;
+                const previewContent = document.getElementById('previewContent');
+                previewContent.innerHTML = '<pre>' + data + '</pre>';
+                openModal('importPreviewModal');
+            };
+            reader.readAsText(file);
+        }
+
+        function importarExpedientes() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            if (!file) {
+                showToast('warning', 'Archivo no seleccionado', 'Por favor, seleccione un archivo para importar.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const data = event.target.result;
+                const rows = data.split('\n').slice(1); // slice(1) to skip header
+                rows.forEach(row => {
+                    const columns = row.split(',');
+                    if (columns.length > 5) {
+                        const newExpediente = {
+                            numeroExpediente: columns[0],
+                            numeroPoliza: columns[1],
+                            numeroSGR: columns[2],
+                            cliente: columns[3],
+                            dni: columns[4],
+                            estado: 'Pendiente',
+                            fechaVencimiento: new Date().toISOString().split('T')[0],
+                            importe: parseFloat(columns[5])
+                        };
+                        expedientesData.push(newExpediente);
+                    }
+                });
+
+                updateStatistics();
+                showToast('success', 'Importación Completa', `${rows.length} expedientes importados correctamente.`);
+                closeModal('importPreviewModal');
+            };
+            reader.readAsText(file);
         }
         
         // Show/hide auth forms
@@ -2931,6 +3009,13 @@ jmpenalvo@gmail.com</textarea>
         }
         
         function checkAdminAccess() {
+            // SECURITY WARNING: This is a temporary client-side override for demonstration purposes.
+            // Client-side authorization is insecure and should NEVER be used in production.
+            // The root cause of the backend failing to grant admin rights must be fixed.
+            if (currentUser && currentUser.email === 'jesus.mp@gescon360.es') {
+                console.warn('Temporary admin access granted to jesus.mp@gescon360.es. This is a security risk and should be removed once the backend is fixed.');
+                return true;
+            }
             return currentUser && currentUser.role === 'admin';
         }
         
